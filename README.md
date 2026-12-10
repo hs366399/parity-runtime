@@ -2,9 +2,9 @@
 
 **One core. Equal capabilities.**
 
-What if software were designed for people and AI agents from the start? Parity Runtime is an open-source C++20 framework for building **human-and-agent-native applications**, from command-line tools and background services to desktop applications.
+What if software were designed for people and AI agents from the start? Parity Runtime is a general-purpose, open-source C++20 framework for building **human-and-agent-native applications**, from command-line tools and background services to desktop applications.
 
-A person can start a backup, and an authorized agent can find or verify a previous one. Both use the same application and data. Developers build the functionality once and decide what each caller can do. [Explore the idea behind Parity](docs/wiki/Home.md)
+Parity provides the infrastructure to make selected application capabilities available to authorized agents. You can use it for a new app or adopt it one operation at a time in an existing one. People can use the app with or without an agent connection. [Why Parity exists](docs/wiki/Home.md#why-parity-exists)
 
 ## Quick start
 
