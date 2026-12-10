@@ -1,0 +1,32 @@
+BasedOnStyle: LLVM
+BreakBeforeBraces: Allman
+NamespaceIndentation: All
+WrapNamespaceBodyWithEmptyLines: Never
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+MaxEmptyLinesToKeep: 1
+KeepEmptyLines:
+  AtStartOfBlock: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: None
+AllowShortEnumsOnASingleLine: false
+ColumnLimit: 100
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Regroup
+IncludeIsMainRegex: '$'
+IncludeCategories:
+  - Regex: '^["<]Parity/'
+    Priority: 1
+    CaseSensitive: true
+  - Regex: '.*'
+    Priority: 2
+SortIncludes:
+  Enabled: true
+  IgnoreCase: false

@@ -1,0 +1,45 @@
+{
+    "lint_version": 1,
+    "actions": {
+        "counter.decrement": {
+            "schema_revision": 1,
+            "preconditions": "The amount is positive and the result fits a signed 64-bit counter.",
+            "side_effects": "Decreases the counter by the specified number of counts.",
+            "parameters": {
+                "amount": {
+                    "description": "Number of counts to subtract from the current value.",
+                    "unit": "counts",
+                    "kind": "int64",
+                    "range": {"minimum": 1, "maximum": 9223372036854775807},
+                    "example": 2
+                }
+            }
+        },
+        "counter.increment": {
+            "schema_revision": 1,
+            "preconditions": "The amount is positive and the result fits a signed 64-bit counter.",
+            "side_effects": "Increases the counter by the specified number of counts.",
+            "parameters": {
+                "amount": {
+                    "description": "Number of counts to add to the current value.",
+                    "unit": "counts",
+                    "kind": "int64",
+                    "range": {"minimum": 1, "maximum": 9223372036854775807},
+                    "example": 3
+                }
+            }
+        },
+        "counter.query": {
+            "schema_revision": 1,
+            "preconditions": "The counter service is running.",
+            "side_effects": "none",
+            "parameters": {}
+        },
+        "counter.reset": {
+            "schema_revision": 1,
+            "preconditions": "The caller is authorized and has approval for this reset.",
+            "side_effects": "Discards the previous count and sets the value to zero.",
+            "parameters": {}
+        }
+    }
+}

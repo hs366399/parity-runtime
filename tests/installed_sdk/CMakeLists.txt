@@ -1,0 +1,82 @@
+cmake_minimum_required(VERSION 3.25)
+project(ParityInstalledSdkChecks LANGUAGES CXX)
+enable_testing()
+
+option(PARITY_SDK_CHECK_SPLIT "Use the Runtime package name" OFF)
+option(PARITY_SDK_CHECK_EXTENDED "Exercise the optional Windows Runtime SDK components" OFF)
+
+if(PARITY_SDK_CHECK_SPLIT)
+    find_package(ParityRuntime CONFIG REQUIRED COMPONENTS Runtime Core App ManagedApp Entry Actions State Files)
+    if(TARGET Parity::Platform OR TARGET Parity::Render OR TARGET Parity::Gui)
+        message(FATAL_ERROR "The Runtime SDK must not import GUI or windowing targets.")
+    endif()
+    set(parity_sdk_linkage "${ParityRuntime_LINKAGE}")
+    set(parity_entry_template "${ParityRuntime_ENTRY_TEMPLATE_DIR}")
+else()
+    find_package(Parity CONFIG REQUIRED COMPONENTS Runtime Core App ManagedApp Entry Actions State Files)
+    set(parity_sdk_linkage "${Parity_LINKAGE}")
+    set(parity_entry_template "${Parity_ENTRY_TEMPLATE_DIR}")
+endif()
+add_subdirectory("${parity_entry_template}" entry)
+add_test(NAME parity.sdk.entry COMMAND parity_entry_app --headless)
+set_tests_properties(parity.sdk.entry PROPERTIES TIMEOUT 15)
+
+function(parity_sdk_stage_runtime target)
+    if(parity_sdk_linkage STREQUAL "shared")
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:${target}> $<TARGET_FILE_DIR:${target}>
+            COMMAND_EXPAND_LISTS VERBATIM)
+    endif()
+endfunction()
+
+add_executable(parity_sdk_managed_checks ManagedChecks.cpp)
+target_link_libraries(parity_sdk_managed_checks PRIVATE Parity::ManagedApp Parity::Entry)
+set_target_properties(parity_sdk_managed_checks PROPERTIES FOLDER Tests)
+parity_sdk_stage_runtime(parity_sdk_managed_checks)
+add_test(NAME parity.sdk.managed COMMAND parity_sdk_managed_checks --headless)
+set_tests_properties(parity.sdk.managed PROPERTIES TIMEOUT 15)
+
+add_executable(parity_sdk_custom_main_checks CustomMainChecks.cpp)
+target_link_libraries(parity_sdk_custom_main_checks PRIVATE Parity::App)
+set_target_properties(parity_sdk_custom_main_checks PROPERTIES FOLDER Tests)
+parity_sdk_stage_runtime(parity_sdk_custom_main_checks)
+add_test(NAME parity.sdk.custom_main COMMAND parity_sdk_custom_main_checks)
+set_tests_properties(parity.sdk.custom_main PROPERTIES TIMEOUT 15)
+
+set(business_sources BusinessModule.h BusinessModule.cpp
+    SceneState.h SceneState.cpp)
+add_executable(parity_sdk_business_checks BusinessChecks.cpp BusinessModule.h
+    ExampleResult.h)
+target_link_libraries(parity_sdk_business_checks PRIVATE Parity::Actions)
+set_target_properties(parity_sdk_business_checks PROPERTIES FOLDER Tests)
+
+if(parity_sdk_linkage STREQUAL "static")
+    add_library(parity_sdk_scene_business STATIC ${business_sources})
+    target_compile_definitions(parity_sdk_scene_business PUBLIC PARITY_SDK_BUSINESS_STATIC)
+    target_link_libraries(parity_sdk_business_checks PRIVATE parity_sdk_scene_business)
+else()
+    add_library(parity_sdk_scene_business SHARED ${business_sources})
+    target_compile_definitions(parity_sdk_scene_business PRIVATE PARITY_SDK_BUSINESS_EXPORTS)
+    target_compile_definitions(parity_sdk_business_checks PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    add_dependencies(parity_sdk_business_checks parity_sdk_scene_business)
+    set_target_properties(parity_sdk_scene_business parity_sdk_business_checks PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/business")
+    parity_sdk_stage_runtime(parity_sdk_business_checks)
+endif()
+target_link_libraries(parity_sdk_scene_business PRIVATE Parity::Actions)
+set_target_properties(parity_sdk_scene_business PROPERTIES FOLDER Tests)
+add_test(NAME parity.sdk.business COMMAND parity_sdk_business_checks)
+set_tests_properties(parity.sdk.business PROPERTIES TIMEOUT 15)
+
+if(PARITY_SDK_CHECK_EXTENDED)
+    find_package(ParityRuntime CONFIG REQUIRED COMPONENTS Cli CliEntry Mcp ManagedMcp ResourceGrants ActionBaker)
+    find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+    add_executable(parity_sdk_resource_checks LocalResourceTests.cpp Test.h)
+    target_link_libraries(parity_sdk_resource_checks PRIVATE Parity::ResourceGrants)
+    set_target_properties(parity_sdk_resource_checks PROPERTIES FOLDER Tests)
+    parity_sdk_stage_runtime(parity_sdk_resource_checks)
+    add_test(NAME parity.sdk.local_resources COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/ResourceTests.py" "$<TARGET_FILE:parity_sdk_resource_checks>")
+    set_tests_properties(parity.sdk.local_resources PROPERTIES TIMEOUT 35)
+endif()

@@ -1,0 +1,117 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "common",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "windows",
+      "hidden": true,
+      "inherits": "common",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "headless",
+      "hidden": true,
+      "cacheVariables": {
+        "PARITY_BUILD_EXAMPLES": false
+      }
+    },
+    {
+      "name": "win-debug",
+      "inherits": "windows"
+    },
+    {
+      "name": "win-release",
+      "inherits": "windows"
+    },
+    {
+      "name": "win-headless-debug",
+      "inherits": [
+        "windows",
+        "headless"
+      ]
+    },
+    {
+      "name": "portable-core-debug",
+      "inherits": [
+        "common",
+        "headless"
+      ],
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PARITY_ENABLE_MCP": false
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-debug",
+      "configurePreset": "win-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "win-release",
+      "configurePreset": "win-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "win-headless-debug",
+      "configurePreset": "win-headless-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "portable-core-debug",
+      "configurePreset": "portable-core-debug"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "test-defaults",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "win-debug",
+      "inherits": "test-defaults",
+      "configurePreset": "win-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "win-release",
+      "inherits": "test-defaults",
+      "configurePreset": "win-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "win-headless-debug",
+      "inherits": "test-defaults",
+      "configurePreset": "win-headless-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "portable-core-debug",
+      "inherits": "test-defaults",
+      "configurePreset": "portable-core-debug"
+    }
+  ]
+}

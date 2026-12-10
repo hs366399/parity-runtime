@@ -1,0 +1,104 @@
+[
+  {
+    "id": "hello-world-console",
+    "title": "HelloWorld console",
+    "target": "parity_hello_world",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "features": [],
+    "arguments": [
+      "--headless"
+    ]
+  },
+  {
+    "id": "hello-world-custom-main",
+    "title": "HelloWorld with a custom main",
+    "target": "parity_hello_world_custom_main",
+    "platforms": ["windows"],
+    "features": [],
+    "arguments": []
+  },
+  {
+    "id": "integration-custom-main",
+    "title": "Runtime session from your own main",
+    "target": "parity_integration_custom_main",
+    "platforms": ["windows", "linux"],
+    "features": []
+  },
+  {
+    "id": "integration-host-loop",
+    "title": "Runtime turns in a host-owned loop",
+    "target": "parity_integration_host_loop",
+    "platforms": ["windows", "linux"],
+    "features": []
+  },
+  {
+    "id": "counter",
+    "title": "Headless Counter",
+    "target": "parity_counter",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "features": []
+  },
+  {
+    "id": "background-jobs",
+    "title": "Background jobs",
+    "target": "parity_background_jobs",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "features": [],
+    "arguments": [
+      "--headless"
+    ]
+  },
+  {
+    "id": "cli-counter",
+    "title": "Interactive Counter",
+    "target": "parity_cli_counter",
+    "platforms": ["windows"],
+    "features": ["cli"],
+    "arguments": ["--interactive"]
+  },
+    {
+      "id": "cli-mcp-counter",
+      "title": "Interactive Counter with managed MCP",
+      "target": "parity_cli_counter",
+      "platforms": ["windows"],
+      "features": ["cli", "mcp"],
+      "arguments": ["--interactive", "--", "--mcp", "8765"]
+    },
+  {
+    "id": "vault",
+    "title": "Vault reference CLI",
+    "target": "parity_vault_cli",
+    "platforms": ["windows"],
+    "features": ["vault", "cli", "mcp"],
+    "arguments": ["--interactive"]
+  },
+  {
+    "id": "cli-background-jobs",
+    "title": "Interactive background jobs",
+    "target": "parity_cli_background_jobs",
+    "platforms": ["windows"],
+    "features": ["cli"],
+    "arguments": ["--interactive"]
+  },
+  {
+    "id": "mcp-counter",
+    "title": "Authenticated MCP Counter with Codex",
+    "target": "parity_mcp_counter_host",
+    "platforms": [
+      "windows"
+    ],
+    "features": [
+      "mcp"
+    ],
+    "mode": "codex"
+  }
+]

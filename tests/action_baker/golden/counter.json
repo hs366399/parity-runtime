@@ -1,0 +1,6 @@
+{"actions":[
+  {"id":"counter.decrement","schema_revision":1,"description":"Decrease the counter by a positive amount","risk":"mutate_reversible","arguments":[{"name":"amount","type":{"kind":"int64"},"range":{"minimum":1,"maximum":9223372036854775807}}],"result":{"kind":"int64"}},
+  {"id":"counter.increment","schema_revision":1,"description":"Increase the counter by a positive amount","risk":"mutate_reversible","arguments":[{"name":"amount","type":{"kind":"int64"},"range":{"minimum":1,"maximum":9223372036854775807}}],"result":{"kind":"int64"}},
+  {"id":"counter.query","schema_revision":1,"description":"Read the current counter value","risk":"read","arguments":[],"result":{"kind":"int64"},"semantic":{"kind":"query"}},
+  {"id":"counter.reset","schema_revision":1,"description":"Discard the current value and reset the counter to zero","risk":"mutate_destructive","arguments":[],"result":{"kind":"int64"}}
+]}

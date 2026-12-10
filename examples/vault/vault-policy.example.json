@@ -1,0 +1,31 @@
+{
+  "repository": "C:\\Vault Example\\repository",
+  "localRestore": true,
+  "operatorObserveAgent": false,
+  "sources": [
+    {
+      "id": "10",
+      "path": "C:\\Vault Example\\source",
+      "agent": false,
+      "exclusions": [
+        [
+          "Excluded"
+        ]
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "id": "20",
+      "path": "C:\\Vault Example\\restore",
+      "agent": false
+    }
+  ],
+  "agent": {
+    "enabled": false,
+    "write": false,
+    "backup": false,
+    "restore": false,
+    "port": 0
+  }
+}

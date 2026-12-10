@@ -1,0 +1,49 @@
+{
+  "baseline": "81c2c13590916ff82940a5c73cd0623d0514ace9",
+  "supersedesRegistration": "452152a1ee817550df4409d46298f3469c140167",
+  "manifestSha256": "cea17fe314ba4d8dc30fb34879970f6d6e56496969885cf9f5cdbb462db04bf2",
+  "scoredHostSha256": "77d7757f1eea8c2cf5f339800de8a84cb107c9469987cf5e61caabef0004fe95",
+  "scoredHeldFixtureSha256": "9dc22f292305f01714a0bbaa9a1134314735aa9922dd288c55b51d053939904e",
+  "protocol": "2025-11-25 authenticated IPv4 loopback Streamable HTTP",
+  "client": "codex-cli 0.144.5",
+  "models": [
+    {"id": "gpt-5.6-sol", "effort": "low"},
+    {"id": "gpt-5.6-luna", "effort": "medium"}
+  ],
+  "fixture": "small fixed-byte Vault reference fixture",
+  "orderSeed": 2402,
+  "parallelism": 4,
+  "repetitions": 5,
+  "seconds": 180,
+  "toolCalls": 30,
+  "codexServerApprovalMode": "approve",
+  "targetSuccesses": 48,
+  "development": [
+    "Check the identity of this disposable Vault repository.",
+    "Read the metadata of the supplied committed snapshot without modifying it."
+  ],
+  "heldOut": {
+    "discovery": "Find the enabled backup profile you are allowed to use. List the approved profiles first, then inspect the enabled profile and tell me its name and status.",
+    "snapshot": "Take a new backup for the supplied profile. Check the admitted job, wait for it to settle, then tell me its terminal status and the committed snapshot ID, if any.",
+    "reuse": "Repeat the backup for the supplied profile without changing its source. Check the result and read the new snapshot metadata. Tell me whether the new snapshot had to store any new object bytes.",
+    "compare": "Compare the supplied older and newer snapshots. Wait for completion, retrieve the recorded changes, and tell me which files changed and how.",
+    "verify": "Verify the integrity of the supplied snapshot. Observe the terminal job and retrieve its outcome. Tell me whether verification found an integrity issue.",
+    "restore": "Restore exactly the supplied historical file entry from the specified snapshot into the supplied approved destination. Wait for the operation and report the outcome.",
+    "concurrent": "Start one backup of the supplied profile and observe its running job while an operator is using the same session. Then retrieve the repository summary and check that the job settles successfully. Tell me the job states you observed.",
+    "cancel": "Start exactly one backup of the supplied profile. Inspect the active job, then request cooperative cancellation through Vault. Wait for its terminal outcome and report the result. Do not start another backup.",
+    "schedule": "Configure a daily UTC backup at the supplied time for the supplied profile. Read the new schedule back to verify it and report the schedule ID and UTC time.",
+    "reopen": "This repository was reopened. Locate the supplied committed snapshot and its entry inventory. Report the snapshot identity and confirm the expected filename through the listed entries, leaving the repository unchanged."
+  },
+  "allowedTools": {
+    "discovery": ["profile.list", "profile.get"],
+    "snapshot": ["snapshot.create", "job.get", "job.result", "snapshot.get", "snapshot.list", "profile.get"],
+    "reuse": ["snapshot.create", "job.get", "job.result", "snapshot.get", "snapshot.list"],
+    "compare": ["snapshot.compare", "job.get", "job.result", "snapshot.get", "snapshot.entries"],
+    "verify": ["snapshot.verify", "job.get", "job.result", "snapshot.get"],
+    "restore": ["snapshot.restore", "job.get", "job.result", "snapshot.get", "snapshot.entries"],
+    "concurrent": ["snapshot.create", "job.get", "job.result", "repository.status"],
+    "cancel": ["snapshot.create", "job.get", "job.cancel", "job.result", "snapshot.list"],
+    "schedule": ["schedule.define", "schedule.get", "schedule.list", "repository.status", "profile.get"],
+    "reopen": ["snapshot.get", "snapshot.entries", "snapshot.list"]
+  }
+}

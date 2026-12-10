@@ -1,0 +1,216 @@
+include(CheckActionDefinitionCompile.cmake)
+
+add_library(parity_action_definition_compile_probe OBJECT ActionDefinitionCompile.cpp)
+parity_configure_target(parity_action_definition_compile_probe)
+target_link_libraries(parity_action_definition_compile_probe PRIVATE Parity::Actions)
+
+add_executable(parity_action_definition_tests ActionDefinitionTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_definition_tests)
+target_include_directories(parity_action_definition_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_definition_tests PRIVATE parity_counter_service)
+set_target_properties(parity_action_definition_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS semantics file extraction bindings)
+    add_test(NAME "parity.integration.action_definition_${test_case}"
+        COMMAND parity_action_definition_tests "${test_case}")
+    set_tests_properties("parity.integration.action_definition_${test_case}" PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+
+add_executable(parity_command_tests CommandTests.cpp ../unit/Test.h)
+parity_configure_target(parity_command_tests)
+target_include_directories(parity_command_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_command_tests PRIVATE Parity::Actions)
+set_target_properties(parity_command_tests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+
+foreach(test_case IN ITEMS admission wake shutdown concurrency completion)
+    add_test(NAME "parity.unit.command_${test_case}" COMMAND parity_command_tests "${test_case}")
+    set_tests_properties("parity.unit.command_${test_case}" PROPERTIES LABELS unit TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_runtime_tests ActionRuntimeTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_runtime_tests)
+target_include_directories(parity_action_runtime_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_runtime_tests PRIVATE parity_counter_service)
+set_target_properties(parity_action_runtime_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS policy jobs headless)
+    add_test(NAME "parity.integration.action_runtime_${test_case}"
+        COMMAND parity_action_runtime_tests "${test_case}")
+    set_tests_properties("parity.integration.action_runtime_${test_case}"
+        PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_replay_tests ActionReplayTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_replay_tests)
+target_include_directories(parity_action_replay_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_replay_tests PRIVATE parity_counter_service)
+set_target_properties(parity_action_replay_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS policy canonical terminal)
+    add_test(NAME "parity.integration.action_replay_${test_case}"
+        COMMAND parity_action_replay_tests "${test_case}")
+    set_tests_properties("parity.integration.action_replay_${test_case}"
+        PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+
+add_executable(parity_dispatcher_model DispatcherModel.cpp ../unit/Test.h)
+parity_configure_target(parity_dispatcher_model)
+target_include_directories(parity_dispatcher_model PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_dispatcher_model PRIVATE Parity::Actions)
+set_target_properties(parity_dispatcher_model PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+add_test(NAME parity.unit.dispatcher_model COMMAND parity_dispatcher_model)
+set_tests_properties(parity.unit.dispatcher_model PROPERTIES LABELS unit TIMEOUT 25)
+
+add_executable(parity_invocation_ledger_tests InvocationLedgerTests.cpp ../unit/Test.h)
+parity_configure_target(parity_invocation_ledger_tests)
+target_include_directories(parity_invocation_ledger_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_invocation_ledger_tests PRIVATE parity_counter_service)
+set_target_properties(parity_invocation_ledger_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS identity bounds capacity concurrency publication counter)
+    add_test(NAME "parity.integration.invocation_ledger_${test_case}"
+        COMMAND parity_invocation_ledger_tests "${test_case}")
+    set_tests_properties("parity.integration.invocation_ledger_${test_case}"
+        PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_tests ActionTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_tests)
+target_include_directories(parity_action_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_tests PRIVATE Parity::Actions)
+set_target_properties(parity_action_tests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS lookup dispatch lifetime reentrancy)
+    add_test(NAME "parity.unit.action_${test_case}" COMMAND parity_action_tests "${test_case}")
+    set_tests_properties("parity.unit.action_${test_case}" PROPERTIES LABELS unit TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_descriptor_tests ActionDescriptorTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_descriptor_tests)
+target_include_directories(parity_action_descriptor_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_descriptor_tests PRIVATE parity_counter_service)
+set_target_properties(parity_action_descriptor_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS schema counter availability lifetime declaration)
+    add_test(NAME "parity.integration.action_descriptor_${test_case}"
+        COMMAND parity_action_descriptor_tests "${test_case}")
+    set_tests_properties("parity.integration.action_descriptor_${test_case}"
+        PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_registry_query_tests ActionRegistryQueryTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_registry_query_tests)
+target_include_directories(parity_action_registry_query_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_registry_query_tests PRIVATE parity_counter_service)
+set_target_properties(parity_action_registry_query_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS pages mutation reentrant counter)
+    add_test(NAME "parity.integration.action_catalog_${test_case}"
+        COMMAND parity_action_registry_query_tests "${test_case}")
+    set_tests_properties("parity.integration.action_catalog_${test_case}"
+        PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_codec_tests ActionCodecTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_codec_tests)
+target_include_directories(parity_action_codec_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_codec_tests PRIVATE Parity::Actions)
+set_target_properties(parity_action_codec_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS scalars text composites limits registration)
+    add_test(NAME "parity.unit.action_codec_${test_case}" COMMAND parity_action_codec_tests "${test_case}")
+    set_tests_properties("parity.unit.action_codec_${test_case}" PROPERTIES LABELS unit TIMEOUT 25)
+endforeach()
+
+add_executable(parity_action_codec_corpus ActionCodecCorpus.cpp ../unit/Test.h)
+parity_configure_target(parity_action_codec_corpus)
+target_include_directories(parity_action_codec_corpus PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_codec_corpus PRIVATE Parity::Actions)
+set_target_properties(parity_action_codec_corpus PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+add_test(NAME parity.unit.action_codec_corpus COMMAND parity_action_codec_corpus)
+set_tests_properties(parity.unit.action_codec_corpus PROPERTIES LABELS unit TIMEOUT 25)
+
+add_executable(parity_command_headless Headless.cpp)
+parity_configure_target(parity_command_headless)
+target_link_libraries(parity_command_headless PRIVATE Parity::Actions Parity::App Threads::Threads)
+set_target_properties(parity_command_headless PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+add_test(NAME parity.integration.command_headless COMMAND parity_command_headless)
+set_tests_properties(parity.integration.command_headless PROPERTIES LABELS integration TIMEOUT 15)
+
+add_executable(parity_counter_tests CounterTests.cpp ../unit/Test.h)
+parity_configure_target(parity_counter_tests)
+target_include_directories(parity_counter_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_counter_tests PRIVATE parity_counter_service)
+set_target_properties(parity_counter_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+foreach(test_case IN ITEMS callers contract queue teardown)
+    add_test(NAME "parity.integration.counter_${test_case}" COMMAND parity_counter_tests "${test_case}")
+    set_tests_properties("parity.integration.counter_${test_case}" PROPERTIES LABELS integration TIMEOUT 25)
+endforeach()
+if(TARGET parity_counter)
+    add_test(NAME parity.smoke.counter_console COMMAND parity_counter)
+    set_tests_properties(parity.smoke.counter_console PROPERTIES LABELS smoke TIMEOUT 15)
+endif()
+
+add_executable(parity_action_composition_tests ActionCompositionTests.cpp ../unit/Test.h)
+parity_configure_target(parity_action_composition_tests)
+target_include_directories(parity_action_composition_tests PRIVATE "${Parity_SOURCE_DIR}/tests/unit")
+target_link_libraries(parity_action_composition_tests PRIVATE Parity::App parity_counter_service)
+set_target_properties(parity_action_composition_tests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+set(parity_action_composition_cases headless)
+foreach(test_case IN LISTS parity_action_composition_cases)
+    add_test(NAME "parity.integration.action_composition_${test_case}"
+        COMMAND parity_action_composition_tests "${test_case}")
+    set_tests_properties("parity.integration.action_composition_${test_case}"
+        PROPERTIES LABELS integration TIMEOUT 15)
+endforeach()
+
+set(probed_headers)
+set(probes)
+set(windows_first "#include <windows.h>\n")
+foreach(header IN LISTS parity_actions_headers)
+    string(REGEX REPLACE "^include/" "" header "${header}")
+    list(APPEND probed_headers "${header}")
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/headers/${header}.cpp")
+    file(GENERATE OUTPUT "${probe}" CONTENT "#include <${header}>\n")
+    list(APPEND probes "${probe}")
+    string(APPEND windows_first "#include <${header}>\n")
+endforeach()
+if(WIN32)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/headers/WindowsFirst.cpp")
+    file(GENERATE OUTPUT "${probe}" CONTENT "${windows_first}")
+    list(APPEND probes "${probe}")
+endif()
+
+add_library(parity_actions_header_checks OBJECT ${probes})
+parity_configure_target(parity_actions_header_checks)
+target_link_libraries(parity_actions_header_checks PRIVATE Parity::Actions)
+set_target_properties(parity_actions_header_checks PROPERTIES
+    UNITY_BUILD OFF DISABLE_PRECOMPILE_HEADERS ON)
+
+get_property(direct_links TARGET parity_actions PROPERTY LINK_LIBRARIES)
+get_property(public_links TARGET parity_actions PROPERTY INTERFACE_LINK_LIBRARIES)
+get_property(injected_links TARGET parity_actions PROPERTY INTERFACE_LINK_LIBRARIES_DIRECT)
+get_property(counter_service_links TARGET parity_counter_service PROPERTY LINK_LIBRARIES)
+get_property(counter_service_public_links TARGET parity_counter_service PROPERTY INTERFACE_LINK_LIBRARIES)
+get_property(counter_service_injected_links TARGET parity_counter_service PROPERTY INTERFACE_LINK_LIBRARIES_DIRECT)
+get_property(counter_tests_links TARGET parity_counter_tests PROPERTY LINK_LIBRARIES)
+set(counter_console_links "")
+set(counter_console_enabled OFF)
+if(TARGET parity_counter)
+    set(counter_console_enabled ON)
+    get_property(counter_console_links TARGET parity_counter PROPERTY LINK_LIBRARIES)
+endif()
+set(actions_link_graph "${CMAKE_CURRENT_BINARY_DIR}/ActionsLinkGraph.cmake")
+file(CONFIGURE OUTPUT "${actions_link_graph}" CONTENT [=[
+set(direct_links [==[@direct_links@]==])
+set(public_links [==[@public_links@]==])
+set(injected_links [==[@injected_links@]==])
+set(counter_service_links [==[@counter_service_links@]==])
+set(counter_service_public_links [==[@counter_service_public_links@]==])
+set(counter_service_injected_links [==[@counter_service_injected_links@]==])
+set(counter_tests_links [==[@counter_tests_links@]==])
+set(counter_console_links [==[@counter_console_links@]==])
+set(counter_console_enabled @counter_console_enabled@)
+]=] @ONLY)
+add_test(NAME parity.integration.actions_boundaries
+    COMMAND "${CMAKE_COMMAND}"
+        "-Dsource_dir=${Parity_SOURCE_DIR}"
+        "-Dprobed_headers=${probed_headers}"
+        "-Dlink_graph=${actions_link_graph}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/CheckActionsBoundaries.cmake")
+set_tests_properties(parity.integration.actions_boundaries PROPERTIES LABELS integration)

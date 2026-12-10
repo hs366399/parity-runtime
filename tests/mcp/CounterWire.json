@@ -1,0 +1,13 @@
+{
+    "tools": ["counter.decrement", "counter.increment", "counter.query", "counter.reset"],
+    "calls": [
+        ["counter.query", {}, 0, null, false],
+        ["counter.increment", {"amount": 7}, 7, 1, true],
+        ["counter.decrement", {"amount": 2}, 5, 2, true],
+        ["counter.query", {}, 5, null, false],
+        ["counter.reset", {}, 0, 3, true],
+        ["counter.query", {}, 0, null, false]
+    ],
+    "invalid_amount": {"code": "invalid_arguments", "reason": "argument_out_of_range"},
+    "final": [0, 3]
+}

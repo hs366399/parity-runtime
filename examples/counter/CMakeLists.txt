@@ -1,0 +1,45 @@
+add_library(parity_counter_service STATIC Counter.cpp Counter.h CounterActions.h)
+parity_configure_target(parity_counter_service)
+target_link_libraries(parity_counter_service PUBLIC Parity::Actions)
+target_include_directories(parity_counter_service PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+set_target_properties(parity_counter_service PROPERTIES FOLDER Examples)
+
+if(TARGET Parity::ActionBakerEntry)
+    add_executable(parity_action_baker ManifestProvider.cpp)
+    parity_configure_target(parity_action_baker)
+    target_link_libraries(parity_action_baker PRIVATE Parity::ActionBakerEntry parity_counter_service)
+    set_target_properties(parity_action_baker PROPERTIES
+        FOLDER Tools RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+    parity_add_action_manifest(parity_counter_manifest EXPORTER parity_action_baker)
+endif()
+
+if(PARITY_BUILD_EXAMPLES)
+    add_executable(parity_counter Main.cpp)
+    parity_configure_target(parity_counter)
+    target_link_libraries(parity_counter PRIVATE parity_counter_service Parity::ManagedApp Parity::Entry)
+    set_target_properties(parity_counter PROPERTIES
+        FOLDER Examples
+        RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+    if(TARGET Parity::CliEntry)
+        add_executable(parity_cli_counter CliMain.cpp)
+        parity_configure_target(parity_cli_counter)
+        target_link_libraries(parity_cli_counter PRIVATE parity_counter_service Parity::CliEntry)
+        if(TARGET Parity::ManagedMcp)
+            target_link_libraries(parity_cli_counter PRIVATE Parity::ManagedMcp)
+            target_compile_definitions(parity_cli_counter PRIVATE PARITY_COUNTER_MANAGED_MCP)
+            if(WIN32)
+                target_compile_definitions(parity_cli_counter PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+            endif()
+        endif()
+        set_target_properties(parity_cli_counter PROPERTIES FOLDER Examples
+            RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+    endif()
+endif()
+
+if(TARGET parity_mcp AND NOT CMAKE_CROSSCOMPILING AND (PARITY_BUILD_EXAMPLES OR PARITY_BUILD_TESTS))
+    add_executable(parity_mcp_counter_host CounterHost.cpp)
+    parity_configure_target(parity_mcp_counter_host)
+    target_link_libraries(parity_mcp_counter_host PRIVATE Parity::Mcp parity_counter_service)
+    set_target_properties(parity_mcp_counter_host PROPERTIES
+        FOLDER Examples RUNTIME_OUTPUT_DIRECTORY "${Parity_BINARY_DIR}")
+endif()

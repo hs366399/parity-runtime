@@ -1,0 +1,1 @@
+clang-format==22.1.3 --hash=sha256:c392ff9936446d81c625c8dc774c71be259f5b47fccf96dd307cefa8deb7a1ef

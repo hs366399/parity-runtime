@@ -1,0 +1,174 @@
+name: Core CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows MSVC (${{ matrix.configuration }})
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      PARITY_CONFIGURATION: ${{ matrix.configuration }}
+      PARITY_STATIC_ANALYSIS: ${{ matrix.configuration == 'Debug' && 'ON' || 'OFF' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Configure, build, and test Core
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $installation) {
+            throw 'No Visual Studio installation with the x64 MSVC workload was found.'
+          }
+          Import-Module (Join-Path $installation 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $installation -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+
+          Write-Host 'Configuring Core'
+          cmake -S . -B build/ci-windows -G 'Ninja Multi-Config' -DCMAKE_CXX_COMPILER=cl -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DPARITY_BUILD_TESTS=ON "-DPARITY_ENABLE_STATIC_ANALYSIS=$env:PARITY_STATIC_ANALYSIS"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Write-Host "Building $env:PARITY_CONFIGURATION"
+          cmake --build build/ci-windows --config $env:PARITY_CONFIGURATION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Write-Host "Testing $env:PARITY_CONFIGURATION"
+          ctest --test-dir build/ci-windows -C $env:PARITY_CONFIGURATION --output-on-failure --no-tests=error -LE '^(hardware|manual|benchmark)$'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          if ($env:PARITY_CONFIGURATION -eq 'Debug') {
+            Write-Host 'Configuring external static Core consumer'
+            cmake -S tests/core_consumer -B build/ci-windows-consumer -G 'Ninja Multi-Config' -DCMAKE_CXX_COMPILER=cl -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "-DPARITY_CHECKOUT_DIR=$env:GITHUB_WORKSPACE" -DPARITY_BUILD_SHARED=OFF
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host 'Building external static Core consumer'
+            cmake --build build/ci-windows-consumer --config Debug
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host 'Testing external static Core consumer'
+            ctest --test-dir build/ci-windows-consumer -C Debug --output-on-failure --no-tests=error
+          }
+          exit $LASTEXITCODE
+
+  linux:
+    name: Linux GCC 14 (${{ matrix.configuration }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      PARITY_CONFIGURATION: ${{ matrix.configuration }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Verify the spdlog gitlink
+        run: |
+          expected="$(git rev-parse HEAD:third_party/spdlog)"
+          actual="$(git -C third_party/spdlog rev-parse HEAD)"
+          if [[ "$expected" != "$actual" ]]; then
+            printf 'spdlog checkout %s does not match gitlink %s\n' "$actual" "$expected" >&2
+            exit 1
+          fi
+          printf 'spdlog checkout matches gitlink %s\n' "$actual"
+      - name: Configure portable Core
+        run: |
+          cmake --preset portable-core-debug -B build/ci-linux \
+            -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE="$PARITY_CONFIGURATION" \
+            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DPARITY_BUILD_TESTS=ON
+      - name: Build portable Core
+        run: cmake --build build/ci-linux
+      - name: Test portable Core
+        run: ctest --test-dir build/ci-linux --output-on-failure --no-tests=error -LE '^(hardware|manual|benchmark)$'
+      - name: Configure external static Core consumer
+        if: matrix.configuration == 'Debug'
+        run: |
+          cmake -S tests/core_consumer -B build/ci-linux-consumer -G Ninja \
+            -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            "-DPARITY_CHECKOUT_DIR=$GITHUB_WORKSPACE" -DPARITY_BUILD_SHARED=OFF
+      - name: Build external static Core consumer
+        if: matrix.configuration == 'Debug'
+        run: cmake --build build/ci-linux-consumer
+      - name: Test external static Core consumer
+        if: matrix.configuration == 'Debug'
+        run: ctest --test-dir build/ci-linux-consumer --output-on-failure --no-tests=error
+
+  linux-clang:
+    name: Linux Clang 18 (${{ matrix.check }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: ASan and UBSan
+            sanitizer: address-undefined
+            analysis: 'OFF'
+          - check: TSan
+            sanitizer: thread
+            analysis: 'OFF'
+          - check: clang-tidy
+            sanitizer: none
+            analysis: 'ON'
+    env:
+      PARITY_CI_SANITIZER: ${{ matrix.sanitizer }}
+      PARITY_CI_STATIC_ANALYSIS: ${{ matrix.analysis }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Report toolchain
+        run: |
+          clang++-18 --version
+          if [ "$PARITY_CI_STATIC_ANALYSIS" = ON ]; then
+            clang-tidy-18 --version
+          fi
+      - name: Configure portable Core
+        run: |
+          cmake --preset portable-core-debug -B build/ci-clang \
+            -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DPARITY_SANITIZER="$PARITY_CI_SANITIZER" \
+            -DPARITY_ENABLE_STATIC_ANALYSIS="$PARITY_CI_STATIC_ANALYSIS"
+      - name: Build portable Core
+        run: cmake --build build/ci-clang
+      - name: Test portable Core
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+          TSAN_OPTIONS: halt_on_error=1
+        run: ctest --test-dir build/ci-clang --output-on-failure --no-tests=error -LE '^(hardware|manual|benchmark)$'
+
+  format:
+    name: clang-format 22.1.3
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned formatter
+        run: |
+          python3 -m venv "$RUNNER_TEMP/parity-format"
+          "$RUNNER_TEMP/parity-format/bin/python" -m pip install --require-hashes \
+            --no-deps --only-binary=:all: -r .github/format-requirements.txt
+      - name: Check owned C++ formatting
+        run: |
+          cmake "-DPARITY_CLANG_FORMAT_EXECUTABLE=$RUNNER_TEMP/parity-format/bin/clang-format" \
+            -DPARITY_FORMAT_TARGET=parity_format_check \
+            "-DPARITY_FORMAT_FILE_LIST=$RUNNER_TEMP/parity-format-files.txt" \
+            "-DPARITY_FORMAT_SOURCE_DIR=$GITHUB_WORKSPACE" -P cmake/RunClangFormat.cmake
+      - name: Check tracked Markdown links and fences
+        run: python3 tools/check_markdown.py

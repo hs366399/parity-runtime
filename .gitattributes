@@ -1,0 +1,24 @@
+# Store detected text as LF and use LF on all platforms by default.
+* text=auto eol=lf
+
+# Windows command scripts use CRLF in the working tree.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Keep common asset, package, and native artifact bytes intact.
+*.bmp binary
+*.dll binary
+*.exe binary
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.lib binary
+*.mp3 binary
+*.otf binary
+*.pam binary
+*.png binary
+*.rgba binary
+*.ttf binary
+*.wav binary
+*.zip binary

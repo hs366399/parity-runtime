@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.25)
+project(ParitySdkProbe LANGUAGES CXX)
+set(version_request)
+if(PARITY_SDK_PROBE_VERSION)
+    set(version_request ${PARITY_SDK_PROBE_VERSION} EXACT)
+endif()
+find_package(Parity ${version_request} CONFIG REQUIRED COMPONENTS Core ${PARITY_SDK_PROBE_COMPONENT}
+    PATHS "${PARITY_SDK_PROBE_PREFIX}" NO_DEFAULT_PATH)
+if(PARITY_SDK_PROBE_SECOND_PREFIX)
+    set(ParityRuntime_DIR "${PARITY_SDK_PROBE_SECOND_PREFIX}/lib/cmake/ParityRuntime")
+    find_package(ParityRuntime CONFIG REQUIRED COMPONENTS Core NO_DEFAULT_PATH)
+endif()
